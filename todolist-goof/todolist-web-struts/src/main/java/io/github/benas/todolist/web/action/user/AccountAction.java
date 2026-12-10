@@ -35,6 +35,8 @@ import io.github.benas.todolist.web.common.util.TodoListUtils;
 import io.github.todolist.core.domain.User;
 
 import javax.validation.ConstraintViolation;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.text.MessageFormat;
 import java.util.Set;
 
@@ -247,11 +249,15 @@ public class AccountAction extends BaseAction {
     }
 
     private boolean newPasswordDoesNotMatchConfirmationPassword() {
-        return !changePasswordForm.getNewPassword().equals(changePasswordForm.getConfirmationPassword());
+        return !MessageDigest.isEqual(
+                changePasswordForm.getNewPassword().getBytes(StandardCharsets.UTF_8),
+                changePasswordForm.getConfirmationPassword().getBytes(StandardCharsets.UTF_8));
     }
 
     private boolean incorrectCurrentPassword(User user) {
-        return !changePasswordForm.getCurrentPassword().equals(user.getPassword());
+        return !MessageDigest.isEqual(
+                changePasswordForm.getCurrentPassword().getBytes(StandardCharsets.UTF_8),
+                user.getPassword().getBytes(StandardCharsets.UTF_8));
     }
 
     private void validateChangePasswordForm() {
